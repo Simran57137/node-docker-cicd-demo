@@ -1,0 +1,52 @@
+
+name: Docker CI Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  docker-build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Get repository code
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Step 2: Set up Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Step 3: Install dependencies
+      - name: Install dependencies
+        run: npm install
+
+      # Step 4: Run application tests
+      - name: Run tests
+        run: npm test
+
+      # Step 5: Build website
+      - name: Build website
+        run: npm run build
+
+      # Step 6: Build Docker image
+      - name: Build Docker image
+        run: docker build -t node-docker-cicd-demo .
+
+      # Step 7: Run Docker container
+      - name: Run Docker container
+        run: docker run -d --name demo-app -p 8080:80 node-docker-cicd-demo
+
+      # Step 8: Test website availability
+      - name: Smoke test
+        run: curl --fail http://localhost:8080
+
+      # Step 9: Stop container
+      - name: Stop Docker container
+        if: always()
+        run: docker stop demo-app || true
