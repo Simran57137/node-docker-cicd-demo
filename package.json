@@ -1,0 +1,8 @@
+{
+  "name": "node-docker-cicd-demo",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "node app.test.js",
+    "build": "node build.js"
+  }
+}
