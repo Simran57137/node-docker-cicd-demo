@@ -42,23 +42,25 @@ jobs:
       - name: Run Docker container
         run: docker run -d --name demo-app -p 8080:80 node-docker-cicd-demo
 
-      
-      # Step 8: Test website availability
-      - name: Smoke test
+      # Step 8: Verify website deployment
+      - name: Verify Website Deployment
         run: |
+          echo "Checking website availability..."
+
           for i in {1..10}; do
-            if curl -fsS http://localhost:8080; then
-              echo "Website is accessible!"
-              exit 0
+            if curl -fsS http://localhost:8080 -o response.html; then
+              break
             fi
-            echo "Waiting for Nginx to start..."
+            echo "Waiting for Nginx..."
             sleep 2
           done
 
-          echo "Website is not accessible. Docker logs:"
-          docker logs demo-app
-          exit 1
+          echo "Checking website content..."
 
+          test -s response.html
+          grep -Eiq '<!doctype html|<html' response.html
+
+          echo "SUCCESS: Website is running and serving HTML!"
 
       # Step 9: Stop container
       - name: Stop Docker container
